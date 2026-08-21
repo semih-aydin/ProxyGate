@@ -1,0 +1,17 @@
+{
+  "server": {
+    "port": 8000,
+    "target_upstream": "http://127.0.0.1:5000",
+    "trust_proxy_headers": false
+  },
+  "rate_limiter": {
+    "capacity": 20,
+    "refill_rate_per_sec": 2.0,
+    "cleanup_interval_sec": 300,
+    "bucket_ttl_sec": 600,
+    "ip_whitelist": [
+      "127.0.0.1",
+      "192.168.1.100"
+    ]
+  }
+}

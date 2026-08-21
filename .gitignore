@@ -1,0 +1,15 @@
+# Executables
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+proxy_server
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
