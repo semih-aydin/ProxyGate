@@ -1,24 +1,59 @@
-# ProxyGate - High-Performance Rate-Limited Reverse Proxy
+<div align="center">
 
-ProxyGate, web sunucularının önüne koyabileceğiniz, gelen istekleri hedef servise (upstream server) ileten (Reverse Proxy) ve istemci (IP) bazlı istek sayısını kısıtlayan (Rate Limiter) sıfır bağımlılıklı (zero-dependency) yüksek performanslı bir ağ bileşenidir.
+# 🛡️ ProxyGate
 
-Go standart kütüphanesi (`net/http`, `net/http/httputil`, `sync`, `time`) kullanılarak yazılmıştır.
+**A zero-dependency, ultra-high-performance rate-limited reverse proxy written in pure Go.**
 
----
+[![GitHub Stars](https://img.shields.io/github/stars/semjhaydin/ProxyGate?style=for-the-badge&logo=github&logoColor=white&color=0891b2)](https://github.com/semjhaydin/ProxyGate/stargazers)
+[![License](https://img.shields.io/github/license/semjhaydin/ProxyGate?style=for-the-badge&color=6366f1)](LICENSE)
+[![Language](https://img.shields.io/badge/Go-0891b2?style=for-the-badge&logo=go&logoColor=white)](https://go.dev/)
 
-## Özellikler
-
-- **Token Bucket Algoritması**: Yüksek hassasiyetli (nanosaniye düzeyinde) *Lazy Refill* mekanizması ile dinamik jeton yönetimi.
-- **Sıfır Bağımlılık (Zero Dependencies)**: Dış kütüphane gerektirmeyen %100 Go stdlib mimarisi.
-- **IP Güvenliği & Whitelist**: `r.RemoteAddr` güvenliği ile IP spoofing koruması ve tanımlı güvenilir proxy'ler için `X-Forwarded-For` / `X-Real-IP` desteği.
-- **Hafıza Eviction / Temizlik**: Kullanılmayan istemci kovalarını arka planda otomatik temizleyen Garbage Collector goroutine'i.
-- **Upstream Hata Yönetimi**: Upstream sunucu çöktüğünde veya ulaşılamadığında istemciye düzgün JSON `502 Bad Gateway` yanıtı.
-- **Graceful Shutdown**: `SIGINT` / `SIGTERM` sinyallerinde acık bağlantıları bekleyerek güvenli kapanma.
-- **Standart Rate Limit Başlıkları**: HTTP `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` ve `429 Too Many Requests` durumunda `Retry-After` başlıkları.
+</div>
 
 ---
 
-## Mimari & Çalışma Mantığı
+## 📋 Table of Contents
+
+- [About](#about)
+- [Key Features](#key-features)
+- [Architecture](#architecture)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Running the Proxy](#running-the-proxy)
+  - [Running Tests](#running-tests)
+- [Configuration](#configuration)
+- [Response Examples](#response-examples)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## ℹ️ About
+
+**ProxyGate** is an enterprise-grade, lightweight HTTP Reverse Proxy with an integrated per-IP Rate Limiter designed to protect web applications, microservices, and APIs from traffic spikes and malicious abuse. 
+
+Built exclusively with the **Go Standard Library**, ProxyGate provides exceptional throughput and minimal latency without introducing bloat or third-party dependency vulnerabilities. It seamlessly intercepts incoming HTTP traffic, enforces dynamic rate limits based on client IP addresses, attaches standardized RFC-compliant rate limiting headers, and forwards legitimate requests to target upstream servers.
+
+Whether deployed as a sidecar proxy, API gateway fronting internal services, or standalone rate limiting buffer behind load balancers like Cloudflare or NGINX, ProxyGate provides robust protection and precise control over incoming server traffic.
+
+---
+
+## ✨ Key Features
+
+- ⚡ **Token Bucket Algorithm** — Highly accurate, nanosecond-precision dynamic token refills using lazy evaluation logic.
+- 📦 **Zero External Dependencies** — Engineered using 100% Go standard library (`net/http`, `net/http/httputil`, `sync`, `time`) for maximum stability and speed.
+- 🔒 **IP Security & Proxy Whitelisting** — Prevents IP spoofing using `RemoteAddr` verification while offering optional trusted headers parsing (`X-Forwarded-For` / `X-Real-IP`).
+- 🧹 **Automatic Bucket Eviction** — Built-in background Garbage Collector goroutine that automatically cleans up stale, inactive client buckets to optimize memory usage.
+- 🚨 **Upstream Fault Tolerance** — Captures upstream server failures gracefully and returns formatted JSON `502 Bad Gateway` responses.
+- 🛑 **Graceful Shutdown** — Handles `SIGINT` / `SIGTERM` signals safely by completing ongoing request streams before shutting down.
+- 📊 **Standardized HTTP Headers** — Automatically sets `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` on HTTP responses.
+
+---
+
+## 🏗️ Architecture
 
 ```text
 [ Client Request ] 
@@ -46,42 +81,69 @@ Go standart kütüphanesi (`net/http`, `net/http/httputil`, `sync`, `time`) kull
 
 ---
 
-## Kurulum ve Çalıştırma
+## 💻 Tech Stack
 
-### Gereksinimler
-- Go 1.20 veya üzeri
+![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white)
 
-### Testleri Çalıştırma
-Projedeki tüm paket testlerini ve data race denetleyicisini çalıştırmak için:
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **Go**: Version 1.20 or higher.
+
+### Installation
+
+Clone the repository to your local machine:
+
+```bash
+git clone https://github.com/semjhaydin/ProxyGate.git
+cd ProxyGate
+```
+
+### Running the Proxy
+
+You can run ProxyGate directly from source:
+
+```bash
+# Run with default configuration
+go run main.go
+
+# Run with a custom configuration file
+go run main.go -config config.json
+```
+
+Or compile it into a standalone binary:
+
+```bash
+# Build executable
+go build -o proxygate main.go
+
+# Execute binary
+./proxygate
+```
+
+### Running Tests
+
+Execute all unit and integration tests across packages:
+
 ```bash
 go test ./... -v
 ```
 
-Concurreny race durumlarını test etmek için:
+To run concurrency tests with Go's built-in data race detector:
+
 ```bash
 go test ./... -v -race
 ```
 
-### Sunucuyu Başlatma
-```bash
-# Projeyi doğrudan çalıştırmak için:
-go run main.go
-
-# Veya özel bir konfigürasyon dosyası belirterek:
-go run main.go -config config.json
-```
-
-### Derleme (Build)
-```bash
-go build -o proxygate main.go
-./proxygate
-```
-
 ---
 
-## Detaylı Konfigürasyon (`config.json`)
+## ⚙️ Configuration
 
-`config.json` dosyası üzerinden tüm proxy ve rate limiter parametrelerini özelleştirebilirsiniz:
+ProxyGate is configured via `config.json` at the root directory:
 
 ```json
 {
@@ -103,24 +165,25 @@ go build -o proxygate main.go
 }
 ```
 
-### Parametre Açıklamaları
+### Options Reference
 
-| Parametre | Tip | Açıklama |
+| Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `server.port` | `int` | Proxy sunucusunun dinleyeceği port numarası (Örn: `8000`). |
-| `server.target_upstream` | `string` | İsteklerin yönlendirileceği hedef sunucu adresi (Örn: `http://127.0.0.1:5000`). |
-| `server.trust_proxy_headers` | `bool` | `true` ise `X-Forwarded-For` başlığındaki gerçek istemci IP'sini okur. Cloudflare veya Load Balancer arkasındaysa `true` yapılmalıdır. |
-| `rate_limiter.capacity` | `float64` | Bir istemcinin kovasında tutabileceği maksimum jeton sayısı (Ani burst kapasitesi). |
-| `rate_limiter.refill_rate_per_sec` | `float64` | Saniye başına kovaya eklenen jeton miktarı (Örn: `2.0` = saniyede 2 istek). |
-| `rate_limiter.cleanup_interval_sec` | `float64` | Bellek temizleme (Garbage Collector) kontrol aralığı (saniye cinsinden). |
-| `rate_limiter.bucket_ttl_sec` | `int` | İstek atmayan pasif istemcilerin bellekten silinme süresi (saniye cinsinden). |
-| `rate_limiter.ip_whitelist` | `[]string` | Rate limiter engeline takılmadan doğrudan proxy edilen IP adresleri listesi. |
+| `server.port` | `int` | Port number on which the proxy server listens (e.g., `8000`). |
+| `server.target_upstream` | `string` | Target upstream URL where valid requests are forwarded (e.g., `http://127.0.0.1:5000`). |
+| `server.trust_proxy_headers` | `bool` | Set to `true` to extract real client IPs from `X-Forwarded-For` when behind load balancers or Cloudflare. |
+| `rate_limiter.capacity` | `float64` | Maximum token capacity per bucket (burst size). |
+| `rate_limiter.refill_rate_per_sec` | `float64` | Token refill rate per second (e.g., `2.0` = 2 tokens refill per second). |
+| `rate_limiter.cleanup_interval_sec` | `float64` | Interval in seconds for running the background bucket memory garbage collector. |
+| `rate_limiter.bucket_ttl_sec` | `int` | Time-to-live in seconds for inactive client buckets before eviction. |
+| `rate_limiter.ip_whitelist` | `[]string` | List of IP addresses exempt from rate limiting restrictions. |
 
 ---
 
-## Örnek Yanıtlar
+## 📩 Response Examples
 
-### 1. İstek Kabul Edildiğinde (200 OK)
+### 1. Successful Request (`200 OK`)
+
 ```http
 HTTP/1.1 200 OK
 X-RateLimit-Limit: 20
@@ -129,7 +192,8 @@ X-RateLimit-Reset: 1724275000
 Via: 1.1 rate-limited-proxy
 ```
 
-### 2. Rate Limit Aşıldığında (429 Too Many Requests)
+### 2. Rate Limit Exceeded (`429 Too Many Requests`)
+
 ```http
 HTTP/1.1 429 Too Many Requests
 Content-Type: application/json
@@ -144,7 +208,8 @@ X-RateLimit-Reset: 1724275010
 }
 ```
 
-### 3. Upstream Servis Kapalı Olduğunda (502 Bad Gateway)
+### 3. Upstream Unavailable (`502 Bad Gateway`)
+
 ```http
 HTTP/1.1 502 Bad Gateway
 Content-Type: application/json
@@ -157,28 +222,44 @@ Content-Type: application/json
 
 ---
 
-## Proje Yapısı
+## 📁 Project Structure
 
-```plaintext
-├── config.json          # Sunucu ve Rate Limiter ayarları
-├── main.go              # Sunucu başlatma ve graceful shutdown
+```text
+.
+├── config.json          # Configuration parameters for server and rate limiter
+├── main.go              # Core application entrypoint and signal handling
 ├── config/
-│   └── config.go        # JSON konfigürasyon yükleyici ve doğrulayıcı
+│   └── config.go        # Config parser and validation logic
 ├── limiter/
-│   ├── bucket.go        # Token Bucket veri yapısı ve refill mantığı
-│   ├── store.go         # Map yönetimi ve thread-safe erişim
-│   ├── cleaner.go       # Arka plan temizlik goroutine'i
-│   ├── bucket_test.go   # Bucket birim testleri
-│   └── store_test.go    # Store birim testleri
+│   ├── bucket.go        # Token Bucket core data structure and lazy refill logic
+│   ├── store.go         # Thread-safe in-memory bucket store
+│   ├── cleaner.go       # Background memory eviction worker
+│   ├── bucket_test.go   # Bucket unit tests
+│   └── store_test.go    # Store unit tests
 ├── middleware/
-│   ├── limiter_mw.go    # Proxy öncesi HTTP middleware katmanı
-│   └── limiter_mw_test.go # Middleware entegrasyon testleri
+│   ├── limiter_mw.go    # HTTP middleware interceptor
+│   └── limiter_mw_test.go # Middleware integration tests
 └── proxy/
-    ├── reverse_proxy.go # Upstream sunucuya istek yönlendirme & ErrorHandler
-    └── reverse_proxy_test.go # Proxy testleri
+    ├── reverse_proxy.go # HTTP Reverse Proxy core and error handling
+    └── reverse_proxy_test.go # Proxy unit tests
 ```
 
 ---
 
-## Lisans
-MIT License
+## 🤝 Contributing
+
+Contributions are welcome! Follow these steps to contribute:
+
+1. Fork the repository.
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit your changes: `git commit -m 'feat: add amazing feature'`
+4. Push to your branch: `git push origin feature/amazing-feature`
+5. Open a Pull Request.
+
+For bugs and feature requests, please check the [Issues](https://github.com/semjhaydin/ProxyGate/issues) page.
+
+---
+
+## 📜 License
+
+This project is open-source software licensed under the [MIT License](LICENSE).
