@@ -4,8 +4,8 @@
 
 **A zero-dependency, ultra-high-performance rate-limited reverse proxy written in pure Go.**
 
-[![GitHub Stars](https://img.shields.io/github/stars/semjhaydin/ProxyGate?style=for-the-badge&logo=github&logoColor=white&color=0891b2)](https://github.com/semjhaydin/ProxyGate/stargazers)
-[![License](https://img.shields.io/github/license/semjhaydin/ProxyGate?style=for-the-badge&color=6366f1)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/semih-aydin/ProxyGate?style=for-the-badge&logo=github&logoColor=white&color=0891b2)](https://github.com/semih-aydin/ProxyGate/stargazers)
+[![License](https://img.shields.io/github/license/semih-aydin/ProxyGate?style=for-the-badge&color=6366f1)](LICENSE)
 [![Language](https://img.shields.io/badge/Go-0891b2?style=for-the-badge&logo=go&logoColor=white)](https://go.dev/)
 
 </div>
@@ -99,7 +99,7 @@ Whether deployed as a sidecar proxy, API gateway fronting internal services, or 
 Clone the repository to your local machine:
 
 ```bash
-git clone https://github.com/semjhaydin/ProxyGate.git
+git clone https://github.com/semih-aydin/ProxyGate.git
 cd ProxyGate
 ```
 
@@ -256,7 +256,7 @@ Contributions are welcome! Follow these steps to contribute:
 4. Push to your branch: `git push origin feature/amazing-feature`
 5. Open a Pull Request.
 
-For bugs and feature requests, please check the [Issues](https://github.com/semjhaydin/ProxyGate/issues) page.
+For bugs and feature requests, please check the [Issues](https://github.com/semih-aydin/ProxyGate/issues) page.
 
 ---
 
